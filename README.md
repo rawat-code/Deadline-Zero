@@ -45,16 +45,6 @@ Whether you're a student juggling assignments, a developer managing sprints, or 
 
 ---
 
-## 📦 Prerequisites
-
-Before getting started, make sure you have:
-
-- **Node.js** (v18 or higher)
-- A **Gemini API Key** — get one free at [Google AI Studio](https://aistudio.google.com/)
-- A **Firebase project** — set up at [Firebase Console](https://console.firebase.google.com/)
-
----
-
 ## 🔧 Getting Started
 
 ### 1. Clone the repository
@@ -112,7 +102,7 @@ Open [http://localhost:3000](http://localhost:3000) in your browser to see Deadl
 
 ## 🌐 Live Demo
 
-Try the app live on Google AI Studio:
+Try the app live :
 👉 [https://ai.studio/apps/6ec2b2fe-8f98-489f-a4d8-1f9b9905a049](https://ai.studio/apps/6ec2b2fe-8f98-489f-a4d8-1f9b9905a049)
 
 ---
