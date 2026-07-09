@@ -103,7 +103,7 @@ Open [http://localhost:3000](http://localhost:3000) in your browser to see Deadl
 ## 🌐 Live Demo
 
 Try the app live :
-👉 [https://ai.studio/apps/6ec2b2fe-8f98-489f-a4d8-1f9b9905a049](https://ai.studio/apps/6ec2b2fe-8f98-489f-a4d8-1f9b9905a049)
+👉 https://deadline-zero-1002661814291.asia-southeast1.run.app
 
 ---
 
@@ -145,7 +145,7 @@ This project is open source. See the [LICENSE](LICENSE) file for details.
 
 ## 🙏 Acknowledgements
 
-- Built with [Google AI Studio](https://ai.google.dev/) and the Gemini API
+- Built with help of [Google AI Studio](https://ai.google.dev/) and the Gemini API
 - Bootstrapped from [google-gemini/aistudio-repository-template](https://github.com/google-gemini/aistudio-repository-template)
 
 ---
