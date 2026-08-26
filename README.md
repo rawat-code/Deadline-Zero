@@ -145,8 +145,7 @@ This project is open source. See the [LICENSE](LICENSE) file for details.
 
 ## 🙏 Acknowledgements
 
-- Built with help of [Google AI Studio](https://ai.google.dev/) and the Gemini API
-- Bootstrapped from [google-gemini/aistudio-repository-template](https://github.com/google-gemini/aistudio-repository-template)
+- Built with help of  Gemini API
 
 ---
 
