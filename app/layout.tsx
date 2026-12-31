@@ -1,9 +1,23 @@
 import "./globals.css";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { Geist, Cormorant_Garamond } from "next/font/google";
+
+const geist = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
+const cormorant = Cormorant_Garamond({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  style: ["normal", "italic"],
+  variable: "--font-cormorant",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "Deadline Zero",
   description: "Your proactive AI companion to secure deadlines and guarantee commitments with zero compromise.",
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0a0908",
 };
 
 export default function RootLayout({
@@ -12,8 +26,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="dark scroll-smooth">
-      <body className="antialiased bg-[#030712] text-gray-100 min-h-screen selection:bg-cyan-500/30 selection:text-cyan-200">
+    <html lang="en" className={`dark scroll-smooth ${geist.variable} ${cormorant.variable}`}>
+      <body className="antialiased min-h-screen">
         {children}
       </body>
     </html>
