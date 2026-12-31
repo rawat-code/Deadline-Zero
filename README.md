@@ -103,7 +103,7 @@ Open [http://localhost:3000](http://localhost:3000) in your browser to see Deadl
 ## 🌐 Live Demo
 
 Try the app live :
-👉 https://deadline-zero-1002661814291.asia-southeast1.run.app
+👉 https://deadline-zero-sigma.vercel.app
 
 ---
 
