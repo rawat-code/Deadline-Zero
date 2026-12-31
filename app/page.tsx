@@ -35,6 +35,11 @@ import { initAuth, googleSignIn, logout } from "../lib/firebaseAuth";
 import { fetchUpcomingEvents, createCalendarEvent, CalendarEvent } from "../lib/googleCalendar";
 import { User } from "firebase/auth";
 
+import { AnimatePresence, MotionConfig, motion } from "motion/react";
+import Hero from "../components/hero/Hero";
+import AmbientBackground from "../components/ui/AmbientBackground";
+import Reveal from "../components/ui/Reveal";
+
 export default function Home() {
   // Core State
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -317,6 +322,8 @@ export default function Home() {
     const completed = tasks.filter(t => t.completed).length;
     return Math.round((completed / active) * 100);
   }, [tasks]);
+
+  const topStreak = habits.length > 0 ? Math.max(...habits.map(h => h.streak), 0) : 0;
 
   // Add temporary subtask to the draft form
   const addDraftSubtask = () => {
@@ -819,154 +826,166 @@ export default function Home() {
   const [inlineSubtaskTexts, setInlineSubtaskTexts] = useState<Record<string, string>>({});
 
   return (
-    <div className="min-h-screen bg-[#030712] text-gray-100 flex flex-col font-sans" id="applet-container">
+    <MotionConfig reducedMotion="user">
+    <div className="relative min-h-screen text-stone-100 flex flex-col font-sans" id="applet-container">
+      <AmbientBackground />
+
       {/* --- HEADER --- */}
-      <header className="sticky top-0 z-40 bg-gray-950/80 backdrop-blur-md border-b border-white/5 px-6 py-4 flex items-center justify-between" id="app-header">
-        <div className="flex items-center space-x-3">
-          <div className="h-9 w-9 bg-cyan-500/10 border border-cyan-400/30 rounded-xl flex items-center justify-center text-cyan-400 shadow-lg shadow-cyan-500/10" id="app-icon">
-            <Zap className="h-5 w-5" />
+      <header className="fixed inset-x-3 top-3 z-40 mx-auto max-w-7xl glass bg-obsidian/55 rounded-full py-2 pl-3 pr-2 sm:pl-4 flex items-center justify-between gap-3" id="app-header">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="h-9 w-9 shrink-0 btn-pearl rounded-full flex items-center justify-center" id="app-icon">
+            <Zap className="h-4 w-4" />
           </div>
-          <div>
-            <h1 className="text-md font-bold uppercase tracking-widest text-gray-100 flex items-center gap-2" id="brand-title">
-              Deadline Zero 
-              <span className="text-[10px] bg-red-500/10 text-red-400 border border-red-500/20 px-1.5 py-0.5 rounded font-mono font-bold tracking-widest">
-                ZERO COMPROMISE
+          <div className="min-w-0">
+            <p className="text-sm font-semibold tracking-tight text-white whitespace-nowrap flex items-center gap-2" id="brand-title">
+              <span>Deadline <span className="font-serif italic font-medium text-[1.2em] text-iridescent pr-0.5">Zero</span></span>
+              <span className="hidden lg:inline text-[10px] tile px-2 py-0.5 rounded-full font-medium uppercase tracking-[0.2em] text-iris/90">
+                Zero compromise
               </span>
-            </h1>
-            <p className="text-[10px] text-gray-500 uppercase tracking-widest">AI Failure Prevention Companion</p>
+            </p>
+            <p className="hidden md:block text-[10px] uppercase tracking-[0.2em] text-stone-500">AI Failure Prevention Companion</p>
           </div>
         </div>
 
         {/* Action Controls */}
-        <div className="flex items-center space-x-3">
-          {googleUser ? (
-            <div className="hidden sm:flex items-center space-x-2 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold text-emerald-400">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              <span>CALENDAR ACTIVE</span>
-            </div>
-          ) : (
-            <div className="hidden sm:flex items-center space-x-2 bg-white/5 border border-white/5 px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold text-gray-400 font-mono">
-              <span className="h-1.5 w-1.5 rounded-full bg-gray-500" />
-              <span>CALENDAR OFFLINE</span>
-            </div>
-          )}
+        <div className="flex items-center gap-2 shrink-0">
+          <div className="hidden md:flex items-center gap-2 tile px-3 py-1.5 rounded-full text-[11px] font-medium text-stone-300">
+            <span className={`h-1.5 w-1.5 rounded-full ${googleUser ? "bg-emerald-400 animate-pulse" : "bg-stone-500"}`} />
+            <span>{googleUser ? "Calendar active" : "Calendar offline"}</span>
+          </div>
 
           <button
             onClick={resetToSeedData}
             title="Reset to Template Data"
-            className="px-3 py-1.5 rounded-lg border border-white/5 bg-white/5 text-xs font-medium text-gray-400 hover:text-white hover:bg-white/10 transition-all flex items-center gap-1.5 cursor-pointer"
+            aria-label="Reset demo data"
+            className="btn-ghost min-h-10 min-w-10 justify-center px-3 rounded-full text-xs font-medium flex items-center gap-1.5 cursor-pointer"
             id="btn-reset-data"
           >
-            <RefreshCw className="h-3 w-3" />
-            <span>Reset Demo</span>
+            <RefreshCw className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Reset Demo</span>
           </button>
 
           <button
             onClick={handlePrioritizeAI}
             disabled={isLoading}
-            className="px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-black text-xs font-bold tracking-wider uppercase transition-all flex items-center gap-1.5 cursor-pointer shadow-md shadow-cyan-500/10 disabled:opacity-50"
+            className="btn-pearl min-h-10 px-4 rounded-full text-xs font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-50 whitespace-nowrap"
             id="btn-trigger-diagnostics"
           >
             <Sparkles className="h-3.5 w-3.5" />
-            {isLoading ? "Analyzing..." : "Prioritize Workload"}
+            {isLoading ? "Analyzing..." : (
+              <span>Prioritize<span className="hidden sm:inline"> Workload</span></span>
+            )}
           </button>
         </div>
       </header>
 
-      {/* --- SUCCESS & ERROR FEEDS --- */}
-      {errorMsg && (
-        <div className="mx-6 mt-4 bg-red-950/40 border border-red-500/30 text-red-200 text-xs rounded-xl p-3 flex items-center justify-between" id="banner-error">
-          <div className="flex items-center space-x-2">
-            <AlertTriangle className="h-4 w-4 text-red-400 shrink-0" />
-            <span>{errorMsg}</span>
-          </div>
-          <button onClick={() => setErrorMsg(null)} className="text-red-400 hover:text-white cursor-pointer">
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-      )}
+      {/* --- SUCCESS & ERROR TOASTS --- */}
+      <div className="fixed top-20 inset-x-3 z-50 mx-auto flex max-w-md flex-col gap-2 pointer-events-none" aria-live="polite">
+        <AnimatePresence>
+          {errorMsg && (
+            <motion.div key="error" initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} className="pointer-events-auto glass rounded-2xl !bg-red-950/70 text-red-100 text-xs p-3 flex items-center justify-between gap-3" id="banner-error">
+              <div className="flex items-center space-x-2">
+                <AlertTriangle className="h-4 w-4 text-red-300 shrink-0" />
+                <span>{errorMsg}</span>
+              </div>
+              <button onClick={() => setErrorMsg(null)} aria-label="Dismiss" className="text-red-300 hover:text-white cursor-pointer">
+                <X className="h-4 w-4" />
+              </button>
+            </motion.div>
+          )}
+          {successMsg && (
+            <motion.div key="success" initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} className="pointer-events-auto glass rounded-2xl !bg-emerald-950/70 text-emerald-100 text-xs p-3 flex items-center justify-between gap-3" id="banner-success">
+              <div className="flex items-center space-x-2">
+                <CheckCircle2 className="h-4 w-4 text-emerald-300 shrink-0" />
+                <span>{successMsg}</span>
+              </div>
+              <button onClick={() => setSuccessMsg(null)} aria-label="Dismiss" className="text-emerald-300 hover:text-white cursor-pointer">
+                <X className="h-4 w-4" />
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
 
-      {successMsg && (
-        <div className="mx-6 mt-4 bg-emerald-950/40 border border-emerald-500/30 text-emerald-200 text-xs rounded-xl p-3 flex items-center justify-between" id="banner-success">
-          <div className="flex items-center space-x-2">
-            <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
-            <span>{successMsg}</span>
-          </div>
-          <button onClick={() => setSuccessMsg(null)} className="text-emerald-400 hover:text-white cursor-pointer">
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-      )}
+      {/* --- 3D HERO --- */}
+      <Hero
+        urgentCount={urgentTasksCount}
+        progressPercent={statsProgress}
+        topStreak={topStreak}
+        nextAction={aiAnalysis.nextAction}
+        isLoading={isLoading}
+        onPrioritize={handlePrioritizeAI}
+      />
 
       {/* --- DASHBOARD WRAPPER --- */}
-      <div className="flex-1 max-w-7xl mx-auto w-full px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6" id="dashboard-layout">
+      <div className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 pt-6 pb-16 scroll-mt-20 grid grid-cols-1 lg:grid-cols-12 gap-6" id="dashboard-layout">
         
         {/* --- LEFT COL: MAIN CONTENT (9 columns) --- */}
-        <main className="lg:col-span-8 flex flex-col space-y-6" id="main-content-column">
+        <main className="lg:col-span-8 min-w-0 flex flex-col space-y-6" id="main-content-column">
           
           {/* --- TOP ROW: INSIGHTS CARD & CRITICAL STATS --- */}
+          <Reveal>
           <section className="grid grid-cols-1 sm:grid-cols-3 gap-4" id="stats-section">
-            <div className="bg-gray-950/40 border border-white/5 rounded-2xl p-4 flex flex-col justify-between" id="stat-urgent">
-              <span className="text-[10px] text-gray-500 uppercase tracking-widest font-mono">Urgent Demands</span>
+            <div className="glass rounded-3xl p-5 flex flex-col justify-between" id="stat-urgent">
+              <span className="eyebrow">Urgent Demands</span>
               <div className="flex items-baseline space-x-2 mt-2">
-                <span className="text-3xl font-extrabold text-red-400 font-mono">{urgentTasksCount}</span>
-                <span className="text-xs text-gray-400">active critical/high</span>
+                <span className="text-[3.4rem] leading-none font-serif font-medium italic text-red-300">{urgentTasksCount}</span>
+                <span className="text-xs text-stone-300">active critical/high</span>
               </div>
-              <div className="mt-2 text-[11px] text-gray-500">
+              <div className="mt-2 text-xs text-stone-400">
                 Deadline pressure is high. Prevent delay risks.
               </div>
             </div>
 
-            <div className="bg-gray-950/40 border border-white/5 rounded-2xl p-4 flex flex-col justify-between" id="stat-progress">
-              <span className="text-[10px] text-gray-500 uppercase tracking-widest font-mono">Task Saturation</span>
+            <div className="glass rounded-3xl p-5 flex flex-col justify-between" id="stat-progress">
+              <span className="eyebrow">Task Saturation</span>
               <div className="flex items-baseline space-x-2 mt-2">
-                <span className="text-3xl font-extrabold text-cyan-400 font-mono">{statsProgress}%</span>
-                <span className="text-xs text-gray-400">completed</span>
+                <span className="text-[3.4rem] leading-none font-serif font-medium italic text-ice">{statsProgress}%</span>
+                <span className="text-xs text-stone-300">completed</span>
               </div>
-              <div className="mt-2 w-full bg-white/5 rounded-full h-1.5 overflow-hidden">
-                <div 
-                  className="bg-cyan-500 h-full transition-all duration-500" 
+              <div className="mt-2 w-full bg-white/10 rounded-full h-1.5 overflow-hidden">
+                <div
+                  className="bg-gradient-to-r from-iris via-ice to-blush h-full transition-all duration-500"
                   style={{ width: `${statsProgress}%` }}
                 />
               </div>
             </div>
 
-            <div className="bg-gray-950/40 border border-white/5 rounded-2xl p-4 flex flex-col justify-between" id="stat-habit-streak">
-              <span className="text-[10px] text-gray-500 uppercase tracking-widest font-mono">Consistency Streak</span>
+            <div className="glass rounded-3xl p-5 flex flex-col justify-between" id="stat-habit-streak">
+              <span className="eyebrow">Consistency Streak</span>
               <div className="flex items-baseline space-x-2 mt-2">
-                <span className="text-3xl font-extrabold text-amber-400 font-mono">
-                  {habits.length > 0 ? Math.max(...habits.map(h => h.streak), 0) : 0}
-                </span>
-                <span className="text-xs text-gray-400">days max habit</span>
+                <span className="text-[3.4rem] leading-none font-serif font-medium italic text-amber-200">{topStreak}</span>
+                <span className="text-xs text-stone-300">days max habit</span>
               </div>
-              <div className="mt-2 text-[11px] text-gray-500 flex items-center gap-1">
-                <Flame className="h-3 w-3 text-amber-400" />
+              <div className="mt-2 text-xs text-stone-400 flex items-center gap-1">
+                <Flame className="h-3 w-3 text-amber-300" />
                 <span>Maintain routines to minimize friction.</span>
               </div>
             </div>
           </section>
+          </Reveal>
 
           {/* --- PROACTIVE INSIGHTS WIDGET --- */}
-          <section className="bg-gradient-to-r from-cyan-950/20 to-indigo-950/10 border border-cyan-500/20 rounded-2xl p-5 relative overflow-hidden" id="ai-insight-panel">
-            <div className="absolute top-0 right-0 h-32 w-32 bg-cyan-500/5 rounded-full blur-3xl -mr-10 -mt-10 pointer-events-none" />
+          <Reveal>
+          <section className="glass rounded-3xl p-5 sm:p-6" id="ai-insight-panel">
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center space-x-2">
-                <Sparkles className="h-4 w-4 text-cyan-400 animate-pulse" />
-                <span className="text-[10px] font-bold text-cyan-400 uppercase tracking-widest font-mono">PROACTIVE INTERCEPT DIAGNOSTIC</span>
+                <Sparkles className="h-4 w-4 text-iris animate-pulse" />
+                <span className="text-[10px] font-bold text-iris uppercase tracking-widest tabular-nums">PROACTIVE INTERCEPT DIAGNOSTIC</span>
               </div>
-              <span className="text-[9px] text-gray-500 font-mono bg-white/5 px-2 py-0.5 rounded uppercase">Aligned Engine</span>
+              <span className="text-[10px] text-stone-400 tabular-nums bg-white/5 px-2 py-0.5 rounded uppercase">Aligned Engine</span>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
               <div className="md:col-span-7 space-y-2">
                 <h3 className="text-sm font-bold text-white tracking-tight">Immediate Next Best Action:</h3>
-                <p className="text-xs text-gray-300 leading-relaxed bg-white/5 p-2.5 rounded-xl border border-white/5 font-mono">
+                <p className="text-xs text-stone-300 leading-relaxed bg-white/5 p-2.5 rounded-xl border border-white/5 tabular-nums">
                   &gt; {aiAnalysis.nextAction}
                 </p>
               </div>
 
               <div className="md:col-span-5 space-y-2">
-                <h4 className="text-xs font-semibold text-gray-400">Deadline Risk Signals:</h4>
+                <h4 className="text-xs font-semibold text-stone-300">Deadline Risk Signals:</h4>
                 <ul className="space-y-1.5">
                   {aiAnalysis.proactiveAlerts?.map((alert, index) => (
                     <li key={index} className="text-[11px] text-red-300 flex items-start gap-1.5">
@@ -979,8 +998,8 @@ export default function Home() {
             </div>
 
             {aiAnalysis.recoveryPlan && (
-              <div className="mt-4 pt-3 border-t border-cyan-950/40">
-                <span className="text-[9px] text-gray-400 font-mono uppercase tracking-widest block mb-1">Rescue Recovery Protocol</span>
+              <div className="mt-4 pt-3 border-t border-iris/40">
+                <span className="text-[10px] text-stone-300 tabular-nums uppercase tracking-widest block mb-1">Rescue Recovery Protocol</span>
                 <p className="text-xs text-amber-300 bg-amber-950/20 border border-amber-500/20 p-2 rounded-lg leading-relaxed">
                   {aiAnalysis.recoveryPlan}
                 </p>
@@ -988,91 +1007,48 @@ export default function Home() {
             )}
           </section>
 
+          </Reveal>
+
           {/* --- MAIN TABS CONTROLLER --- */}
-          <div className="border-b border-white/5 flex items-center justify-between" id="tabs-container">
-            <div className="flex space-x-1">
-              <button
-                onClick={() => setActiveTab("tasks")}
-                className={`px-4 py-2 text-xs font-bold uppercase tracking-wider border-b-2 transition-all cursor-pointer ${
-                  activeTab === "tasks" 
-                    ? "border-cyan-400 text-cyan-400 bg-cyan-500/5" 
-                    : "border-transparent text-gray-400 hover:text-white"
-                }`}
-                id="tab-btn-tasks"
-              >
-                <span className="flex items-center gap-1.5">
-                  <ListTodo className="h-3.5 w-3.5" />
-                  Task Backlog ({tasks.length})
-                </span>
-              </button>
-              
-              <button
-                onClick={() => setActiveTab("schedule")}
-                className={`px-4 py-2 text-xs font-bold uppercase tracking-wider border-b-2 transition-all cursor-pointer ${
-                  activeTab === "schedule" 
-                    ? "border-cyan-400 text-cyan-400 bg-cyan-500/5" 
-                    : "border-transparent text-gray-400 hover:text-white"
-                }`}
-                id="tab-btn-schedule"
-              >
-                <span className="flex items-center gap-1.5">
-                  <Calendar className="h-3.5 w-3.5" />
-                  Work Blocks ({workBlocks.length})
-                </span>
-              </button>
-
-              <button
-                onClick={() => setActiveTab("calendar")}
-                className={`px-4 py-2 text-xs font-bold uppercase tracking-wider border-b-2 transition-all cursor-pointer ${
-                  activeTab === "calendar" 
-                    ? "border-cyan-400 text-cyan-400 bg-cyan-500/5" 
-                    : "border-transparent text-gray-400 hover:text-white"
-                }`}
-                id="tab-btn-calendar"
-              >
-                <span className="flex items-center gap-1.5">
-                  <Calendar className="h-3.5 w-3.5 text-cyan-400" />
-                  Google Calendar {googleUser ? "• Connected" : ""}
-                </span>
-              </button>
-
-              <button
-                onClick={() => setActiveTab("habits")}
-                className={`px-4 py-2 text-xs font-bold uppercase tracking-wider border-b-2 transition-all cursor-pointer ${
-                  activeTab === "habits" 
-                    ? "border-cyan-400 text-cyan-400 bg-cyan-500/5" 
-                    : "border-transparent text-gray-400 hover:text-white"
-                }`}
-                id="tab-btn-habits"
-              >
-                <span className="flex items-center gap-1.5">
-                  <Flame className="h-3.5 w-3.5" />
-                  Routines & Habits
-                </span>
-              </button>
-
-              <button
-                onClick={() => setActiveTab("goals")}
-                className={`px-4 py-2 text-xs font-bold uppercase tracking-wider border-b-2 transition-all cursor-pointer ${
-                  activeTab === "goals" 
-                    ? "border-cyan-400 text-cyan-400 bg-cyan-500/5" 
-                    : "border-transparent text-gray-400 hover:text-white"
-                }`}
-                id="tab-btn-goals"
-              >
-                <span className="flex items-center gap-1.5">
-                  <Target className="h-3.5 w-3.5" />
-                  Active Milestones
-                </span>
-              </button>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3" id="tabs-container">
+            <div className="tile flex gap-1 overflow-x-auto rounded-full p-1 min-w-0 [scrollbar-width:none]">
+              {([
+                { key: "tasks", icon: ListTodo, label: `Tasks (${tasks.length})` },
+                { key: "schedule", icon: Clock, label: `Work Blocks (${workBlocks.length})` },
+                { key: "calendar", icon: Calendar, label: googleUser ? "Calendar •" : "Calendar" },
+                { key: "habits", icon: Flame, label: "Habits" },
+                { key: "goals", icon: Target, label: "Milestones" }
+              ] as const).map(({ key, icon: TabIcon, label }) => (
+                <button
+                  key={key}
+                  onClick={() => setActiveTab(key)}
+                  aria-pressed={activeTab === key}
+                  className={`relative shrink-0 whitespace-nowrap rounded-full px-3.5 min-h-10 text-[13px] font-medium transition-colors cursor-pointer ${
+                    activeTab === key ? "text-[#1b150c]" : "text-stone-300 hover:text-white"
+                  }`}
+                  id={`tab-btn-${key}`}
+                >
+                  {activeTab === key && (
+                    <motion.span
+                      layoutId="tab-pill"
+                      className="btn-pearl absolute inset-0 rounded-full"
+                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                    />
+                  )}
+                  <span className="relative flex items-center gap-1.5">
+                    <TabIcon className="h-3.5 w-3.5" />
+                    {label}
+                  </span>
+                </button>
+              ))}
             </div>
 
             {/* Quick add triggers */}
-            <div>
+            <div className="shrink-0 self-end sm:self-auto empty:hidden">
               {activeTab === "tasks" && (
                 <button
                   onClick={() => setShowAddTaskForm(!showAddTaskForm)}
-                  className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider bg-white/5 border border-white/10 rounded-lg hover:bg-white/10 text-white flex items-center gap-1 cursor-pointer"
+                  className="btn-ghost min-h-10 px-4 rounded-full text-xs font-medium whitespace-nowrap flex items-center gap-1 cursor-pointer"
                   id="btn-toggle-add-task"
                 >
                   {showAddTaskForm ? "Cancel Form" : "Add Task +"}
@@ -1081,7 +1057,7 @@ export default function Home() {
               {activeTab === "goals" && (
                 <button
                   onClick={() => setShowAddGoalForm(!showAddGoalForm)}
-                  className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider bg-white/5 border border-white/10 rounded-lg hover:bg-white/10 text-white flex items-center gap-1 cursor-pointer"
+                  className="btn-ghost min-h-10 px-4 rounded-full text-xs font-medium whitespace-nowrap flex items-center gap-1 cursor-pointer"
                   id="btn-toggle-add-goal"
                 >
                   {showAddGoalForm ? "Cancel" : "Add Goal +"}
@@ -1090,7 +1066,7 @@ export default function Home() {
               {activeTab === "habits" && (
                 <button
                   onClick={() => setShowAddHabitForm(!showAddHabitForm)}
-                  className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider bg-white/5 border border-white/10 rounded-lg hover:bg-white/10 text-white flex items-center gap-1 cursor-pointer"
+                  className="btn-ghost min-h-10 px-4 rounded-full text-xs font-medium whitespace-nowrap flex items-center gap-1 cursor-pointer"
                   id="btn-toggle-add-habit"
                 >
                   {showAddHabitForm ? "Cancel" : "Add Habit +"}
@@ -1101,76 +1077,76 @@ export default function Home() {
 
           {/* --- TAB CONTENT: TASKS BACKLOG --- */}
           {activeTab === "tasks" && (
-            <div className="space-y-4" id="tasks-tab-content">
+            <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }} className="space-y-4" id="tasks-tab-content">
               
               {/* --- ADD TASK EXPANDABLE FORM --- */}
               {showAddTaskForm && (
-                <form onSubmit={handleAddTask} className="bg-gray-950 border border-white/10 rounded-2xl p-5 space-y-4" id="add-task-form">
+                <form onSubmit={handleAddTask} className="glass rounded-3xl p-5 space-y-4" id="add-task-form">
                   <div className="flex items-center justify-between border-b border-white/5 pb-2">
-                    <span className="text-xs font-bold uppercase tracking-wider text-cyan-400">Create Workload Task</span>
-                    <button type="button" onClick={() => setShowAddTaskForm(false)} className="text-gray-400 hover:text-white">
+                    <span className="text-xs font-bold uppercase tracking-wider text-iris">Create Workload Task</span>
+                    <button type="button" onClick={() => setShowAddTaskForm(false)} className="text-stone-300 hover:text-white">
                       <X className="h-4 w-4" />
                     </button>
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-1">
-                      <label className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Task Title</label>
+                      <label className="text-[10px] font-bold text-stone-300 uppercase tracking-wider">Task Title</label>
                       <input 
                         type="text" 
                         required
                         value={newTitle}
                         onChange={(e) => setNewTitle(e.target.value)}
                         placeholder="e.g. Design Security Blueprint"
-                        className="w-full bg-[#030712] border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-500"
+                        className="w-full glass-input rounded-xl px-3 py-2 text-sm text-white"
                         id="input-new-task-title"
                       />
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Due Date</label>
+                      <label className="text-[10px] font-bold text-stone-300 uppercase tracking-wider">Due Date</label>
                       <input 
                         type="date" 
                         value={newDueDate}
                         onChange={(e) => setNewDueDate(e.target.value)}
-                        className="w-full bg-[#030712] border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-500"
+                        className="w-full glass-input rounded-xl px-3 py-2 text-sm text-white"
                         id="input-new-task-date"
                       />
                     </div>
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Description</label>
+                    <label className="text-[10px] font-bold text-stone-300 uppercase tracking-wider">Description</label>
                     <textarea 
                       value={newDesc}
                       onChange={(e) => setNewDesc(e.target.value)}
                       placeholder="Identify precise steps and scope to fulfill commitment before date."
                       rows={2}
-                      className="w-full bg-[#030712] border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-500"
+                      className="w-full glass-input rounded-xl px-3 py-2 text-sm text-white"
                       id="input-new-task-desc"
                     />
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1">
-                      <label className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Estimated Effort (Hours)</label>
+                      <label className="text-[10px] font-bold text-stone-300 uppercase tracking-wider">Estimated Effort (Hours)</label>
                       <input 
                         type="number" 
                         min="1" 
                         max="100"
                         value={newEffort}
                         onChange={(e) => setNewEffort(Number(e.target.value))}
-                        className="w-full bg-[#030712] border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-500"
+                        className="w-full glass-input rounded-xl px-3 py-2 text-sm text-white"
                         id="input-new-task-effort"
                       />
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Priority Urgency</label>
+                      <label className="text-[10px] font-bold text-stone-300 uppercase tracking-wider">Priority Urgency</label>
                       <select 
                         value={newPriority}
                         onChange={(e) => setNewPriority(e.target.value as any)}
-                        className="w-full bg-[#030712] border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-500"
+                        className="w-full glass-input rounded-xl px-3 py-2 text-sm text-white"
                         id="select-new-task-priority"
                       >
                         <option value="critical">Critical (Due within 24 Hours)</option>
@@ -1183,7 +1159,7 @@ export default function Home() {
 
                   {/* Subtask Draft Box */}
                   <div className="border border-white/5 bg-white/5 p-3.5 rounded-xl space-y-2">
-                    <label className="text-[10px] font-bold text-gray-300 uppercase tracking-widest block">Actionable Subtasks (30-60m chunks)</label>
+                    <label className="text-[10px] font-bold text-stone-300 uppercase tracking-widest block">Actionable Subtasks (30-60m chunks)</label>
                     
                     <div className="flex space-x-2">
                       <input 
@@ -1191,7 +1167,7 @@ export default function Home() {
                         value={subtaskInput}
                         onChange={(e) => setSubtaskInput(e.target.value)}
                         placeholder="Draft subtask step..."
-                        className="flex-1 bg-[#030712] border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none"
+                        className="flex-1 glass-input rounded-lg px-2.5 py-1.5 text-xs"
                         id="input-draft-subtask"
                       />
                       <button 
@@ -1207,8 +1183,8 @@ export default function Home() {
                     {tempSubtasks.length > 0 && (
                       <ul className="space-y-1 mt-2 max-h-24 overflow-y-auto pr-1">
                         {tempSubtasks.map((st, idx) => (
-                          <li key={idx} className="flex items-center justify-between text-xs bg-black/30 px-2.5 py-1 rounded border border-white/5">
-                            <span className="text-gray-300 font-mono">{idx + 1}. {st}</span>
+                          <li key={idx} className="flex items-center justify-between text-xs tile px-2.5 py-1 rounded ">
+                            <span className="text-stone-300 tabular-nums">{idx + 1}. {st}</span>
                             <button type="button" onClick={() => removeDraftSubtask(idx)} className="text-red-400 hover:text-white">
                               <X className="h-3 w-3" />
                             </button>
@@ -1221,7 +1197,7 @@ export default function Home() {
                   <div className="flex justify-end pt-2">
                     <button 
                       type="submit" 
-                      className="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-black text-xs font-bold uppercase tracking-wider rounded-xl cursor-pointer"
+                      className="px-4 py-2 btn-pearl text-xs font-bold uppercase tracking-wider rounded-xl cursor-pointer"
                       id="btn-submit-task"
                     >
                       Save Task to Backlog
@@ -1232,10 +1208,10 @@ export default function Home() {
 
               {/* --- TIGHT TASK LIST VIEW --- */}
               {tasks.length === 0 ? (
-                <div className="text-center py-12 border border-dashed border-white/10 rounded-2xl bg-gray-950/20" id="empty-tasks-placeholder">
-                  <ListTodo className="h-8 w-8 text-gray-600 mx-auto mb-2" />
-                  <p className="text-xs text-gray-400 uppercase tracking-widest">No backlog tasks registered</p>
-                  <p className="text-[10px] text-gray-500 mt-1">Generate a mockup scenario using the &quot;Reset Demo&quot; control above.</p>
+                <div className="text-center py-12 border border-dashed border-white/15 rounded-3xl" id="empty-tasks-placeholder">
+                  <ListTodo className="h-8 w-8 text-stone-600 mx-auto mb-2" />
+                  <p className="text-xs text-stone-300 uppercase tracking-widest">No backlog tasks registered</p>
+                  <p className="text-[10px] text-stone-400 mt-1">Generate a mockup scenario using the &quot;Reset Demo&quot; control above.</p>
                 </div>
               ) : (
                 <div className="space-y-3" id="tasks-list">
@@ -1246,14 +1222,14 @@ export default function Home() {
                     return (
                       <div 
                         key={task.id} 
-                        className={`border rounded-2xl p-4.5 transition-all bg-gray-950/30 ${
+                        className={`panel border rounded-3xl p-4 sm:p-5 transition-all ${
                           task.completed 
                             ? "border-emerald-500/10 opacity-70" 
                             : task.priority === "critical" 
                               ? "border-red-500/30 hover:border-red-500/40" 
                               : task.priority === "high" 
                                 ? "border-amber-500/20 hover:border-amber-500/30" 
-                                : "border-white/5 hover:border-white/10"
+                                : "border-transparent hover:border-white/10"
                         }`}
                         id={`task-card-${task.id}`}
                       >
@@ -1262,7 +1238,7 @@ export default function Home() {
                           <div className="flex items-start space-x-3">
                             <button 
                               onClick={() => toggleTaskComplete(task.id)}
-                              className="mt-1 text-gray-400 hover:text-cyan-400 transition-colors cursor-pointer shrink-0"
+                              className="mt-1 text-stone-300 hover:text-iris transition-colors cursor-pointer shrink-0"
                               id={`toggle-complete-${task.id}`}
                             >
                               {task.completed ? (
@@ -1272,10 +1248,10 @@ export default function Home() {
                               )}
                             </button>
                             <div>
-                              <h3 className={`text-sm font-bold tracking-tight text-white ${task.completed ? "line-through text-gray-500" : ""}`}>
+                              <h3 className={`text-sm font-bold tracking-tight text-white ${task.completed ? "line-through text-stone-400" : ""}`}>
                                 {task.title}
                               </h3>
-                              <p className="text-[11px] text-gray-400 mt-1 line-clamp-2 max-w-xl">
+                              <p className="text-[11px] text-stone-300 mt-1 line-clamp-2 max-w-xl">
                                 {task.description}
                               </p>
                             </div>
@@ -1283,23 +1259,23 @@ export default function Home() {
 
                           <div className="flex flex-col items-end space-y-1.5 text-right shrink-0">
                             {/* Urgent level label */}
-                            <span className={`text-[9px] font-mono font-bold uppercase tracking-widest px-2 py-0.5 rounded border ${
+                            <span className={`text-[10px] tabular-nums font-bold uppercase tracking-widest px-2 py-0.5 rounded border ${
                               task.priority === "critical"
                                 ? "bg-red-950/20 text-red-400 border-red-500/20"
                                 : task.priority === "high"
                                   ? "bg-amber-950/20 text-amber-400 border-amber-500/20"
-                                  : "bg-gray-900 text-gray-400 border-white/5"
+                                  : "tile text-stone-300"
                             }`}>
                               {task.priority}
                             </span>
 
                             {/* Effort and Days label */}
-                            <div className="flex items-center gap-1.5 text-[10px] text-gray-500 font-mono">
-                              <Clock className="h-3 w-3 text-cyan-500" />
+                            <div className="flex items-center gap-1.5 text-[10px] text-stone-400 tabular-nums">
+                              <Clock className="h-3 w-3 text-ice" />
                               <span>{task.estimatedEffort}h effort</span>
                             </div>
 
-                            <span className={`text-[10px] font-mono ${isOverdue && !task.completed ? "text-red-400" : "text-gray-400"}`}>
+                            <span className={`text-[10px] tabular-nums ${isOverdue && !task.completed ? "text-red-400" : "text-stone-300"}`}>
                               {isOverdue && !task.completed ? "OVERDUE • " : ""}Due: {task.dueDate}
                             </span>
                           </div>
@@ -1307,9 +1283,9 @@ export default function Home() {
 
                         {/* --- VISUAL SUBTASK PROGRESS BAR (As requested by User!) --- */}
                         <div className="mt-3.5 pt-3 border-t border-white/5" id={`subtask-progress-section-${task.id}`}>
-                          <div className="flex items-center justify-between text-[10px] text-gray-500 font-mono mb-1.5">
+                          <div className="flex items-center justify-between text-[10px] text-stone-400 tabular-nums mb-1.5">
                             <span className="uppercase tracking-widest">SUBTASK RESOLUTION RATE</span>
-                            <span className="text-cyan-400 font-bold bg-cyan-500/5 px-2 py-0.5 rounded">
+                            <span className="text-iris font-bold bg-iris/5 px-2 py-0.5 rounded">
                               {stats.completed} of {stats.total} steps completed ({stats.ratio}%)
                             </span>
                           </div>
@@ -1319,10 +1295,10 @@ export default function Home() {
                             <div 
                               className={`h-full transition-all duration-500 ease-out ${
                                 stats.ratio === 100 
-                                  ? "bg-gradient-to-r from-emerald-500 to-teal-400" 
+                                  ? "bg-gradient-to-r from-emerald-500 to-lime-300" 
                                   : task.priority === "critical" 
                                     ? "bg-gradient-to-r from-red-500 to-amber-500" 
-                                    : "bg-gradient-to-r from-cyan-500 to-indigo-500"
+                                    : "bg-gradient-to-r from-iris to-ice"
                               }`} 
                               style={{ width: `${stats.ratio}%` }}
                             />
@@ -1331,29 +1307,29 @@ export default function Home() {
 
                         {/* Subtasks collapse list */}
                         {task.subtasks?.length > 0 && (
-                          <div className="mt-3.5 bg-black/20 rounded-xl p-3 border border-white/5 space-y-2">
-                            <span className="text-[9px] text-gray-400 font-bold uppercase tracking-widest block font-mono">Milestone Steps</span>
+                          <div className="mt-3.5 tile rounded-xl p-3  space-y-2">
+                            <span className="text-[10px] text-stone-300 font-bold uppercase tracking-widest block tabular-nums">Milestone Steps</span>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                               {task.subtasks.map(sub => (
                                 <div 
                                   key={sub.id} 
-                                  className="flex items-center justify-between bg-[#080d1a] px-2.5 py-1.5 rounded-lg border border-white/5 hover:border-cyan-500/20 transition-all text-xs"
+                                  className="flex items-center justify-between tile px-2.5 py-1.5 rounded-lg hover:!border-iris/40 transition-all text-xs"
                                 >
                                   <label className="flex items-center space-x-2.5 cursor-pointer flex-1 min-w-0">
                                     <input 
                                       type="checkbox"
                                       checked={sub.completed}
                                       onChange={() => toggleSubtaskComplete(task.id, sub.id)}
-                                      className="rounded bg-black border-white/10 text-cyan-500 focus:ring-0 focus:ring-offset-0 h-3.5 w-3.5 cursor-pointer"
+                                      className="rounded bg-black border-white/10 accent-iris text-iris focus:ring-0 focus:ring-offset-0 h-3.5 w-3.5 cursor-pointer"
                                     />
-                                    <span className={`text-[11px] truncate ${sub.completed ? "line-through text-gray-500" : "text-gray-300"}`}>
+                                    <span className={`text-[11px] truncate ${sub.completed ? "line-through text-stone-400" : "text-stone-300"}`}>
                                       {sub.title}
                                     </span>
                                   </label>
                                   <button 
                                     type="button" 
                                     onClick={() => deleteSubtask(task.id, sub.id)}
-                                    className="text-gray-500 hover:text-red-400 ml-1 cursor-pointer shrink-0"
+                                    className="text-stone-400 hover:text-red-400 ml-1 cursor-pointer shrink-0"
                                   >
                                     <X className="h-3 w-3" />
                                   </button>
@@ -1379,7 +1355,7 @@ export default function Home() {
                                 setInlineSubtaskTexts({ ...inlineSubtaskTexts, [task.id]: "" });
                               }
                             }}
-                            className="flex-1 bg-black/40 border border-white/5 rounded-lg px-2.5 py-1 text-[11px] text-gray-300 focus:outline-none focus:border-cyan-500/30"
+                            className="flex-1 glass-input min-w-0 rounded-lg px-2.5 py-1 text-xs"
                           />
                           <button 
                             type="button"
@@ -1393,7 +1369,7 @@ export default function Home() {
                           </button>
                           <button 
                             onClick={() => deleteTask(task.id)}
-                            className="p-1 text-gray-500 hover:text-red-400 cursor-pointer"
+                            className="p-1 text-stone-400 hover:text-red-400 cursor-pointer"
                             title="Delete Task"
                           >
                             <Trash2 className="h-4 w-4" />
@@ -1402,8 +1378,8 @@ export default function Home() {
 
                         {/* Rationale feedback if prioritization has run */}
                         {task.priorityRationale && (
-                          <div className="mt-3 bg-cyan-950/10 border border-cyan-500/10 rounded-lg p-2 text-[10px] text-cyan-300 font-mono flex items-start gap-1.5">
-                            <Sparkles className="h-3 w-3 text-cyan-400 shrink-0 mt-0.5" />
+                          <div className="mt-3 bg-iris/10 border border-iris/10 rounded-lg p-2 text-[10px] text-ice tabular-nums flex items-start gap-1.5">
+                            <Sparkles className="h-3 w-3 text-iris shrink-0 mt-0.5" />
                             <span><strong>AI Diagnostic:</strong> {task.priorityRationale}</span>
                           </div>
                         )}
@@ -1412,21 +1388,21 @@ export default function Home() {
                   })}
                 </div>
               )}
-            </div>
+            </motion.div>
           )}
 
           {/* --- TAB CONTENT: CALENDAR SCHEDULE WORK BLOCKS --- */}
           {activeTab === "schedule" && (
-            <div className="space-y-4" id="schedule-tab-content">
-              <div className="flex items-center justify-between bg-gray-950/30 border border-white/5 rounded-2xl p-4">
+            <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }} className="space-y-4" id="schedule-tab-content">
+              <div className="flex items-center justify-between panel rounded-3xl p-4">
                 <div>
                   <h3 className="text-sm font-bold text-white tracking-tight">Calendar Work Blocks Generator</h3>
-                  <p className="text-xs text-gray-400 mt-1">Map your critical backlog tasks into realistic scheduled study/work focus blocks.</p>
+                  <p className="text-xs text-stone-300 mt-1">Map your critical backlog tasks into realistic scheduled study/work focus blocks.</p>
                 </div>
                 <button
                   onClick={handleScheduleAI}
                   disabled={isLoading || tasks.filter(t => !t.completed).length === 0}
-                  className="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold uppercase tracking-widest rounded-xl transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="px-3.5 py-2 btn-pearl text-xs font-bold uppercase tracking-widest rounded-xl transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                   id="btn-schedule-generator"
                 >
                   {isLoading ? "Assembling Blocks..." : "Generate Focus Schedule"}
@@ -1434,58 +1410,58 @@ export default function Home() {
               </div>
 
               {workBlocks.length === 0 ? (
-                <div className="text-center py-12 border border-dashed border-white/10 rounded-2xl bg-gray-950/20" id="empty-schedule-placeholder">
-                  <Calendar className="h-8 w-8 text-gray-600 mx-auto mb-2" />
-                  <p className="text-xs text-gray-400 uppercase tracking-widest">No scheduled work blocks</p>
-                  <p className="text-[10px] text-gray-500 mt-1">Click the &quot;Generate Focus Schedule&quot; button above to auto-distribute hours.</p>
+                <div className="text-center py-12 border border-dashed border-white/15 rounded-3xl" id="empty-schedule-placeholder">
+                  <Calendar className="h-8 w-8 text-stone-600 mx-auto mb-2" />
+                  <p className="text-xs text-stone-300 uppercase tracking-widest">No scheduled work blocks</p>
+                  <p className="text-[10px] text-stone-400 mt-1">Click the &quot;Generate Focus Schedule&quot; button above to auto-distribute hours.</p>
                 </div>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4" id="schedule-grid">
                   {workBlocks.map((block, index) => (
-                    <div key={index} className="bg-gray-950/40 border border-indigo-500/10 rounded-2xl p-4.5 space-y-3 relative overflow-hidden" id={`block-card-${index}`}>
-                      <div className="absolute top-0 right-0 p-2 text-indigo-400/20 font-mono text-[9px] font-bold">
+                    <div key={index} className="panel rounded-3xl p-4.5 space-y-3 relative overflow-hidden" id={`block-card-${index}`}>
+                      <div className="absolute top-0 right-0 p-2 text-iris/40 tabular-nums text-[10px] font-bold">
                         BLOCK #{index + 1}
                       </div>
 
-                      <div className="flex items-center space-x-2 text-indigo-400">
+                      <div className="flex items-center space-x-2 text-iris">
                         <Clock className="h-4 w-4" />
-                        <span className="text-xs font-mono font-bold tracking-wider">{block.date} | {block.startTime} - {block.endTime}</span>
+                        <span className="text-xs tabular-nums font-bold tracking-wider">{block.date} | {block.startTime} - {block.endTime}</span>
                       </div>
 
                       <div>
-                        <h4 className="text-xs text-gray-400 uppercase font-bold tracking-widest">Target Workload</h4>
+                        <h4 className="text-xs text-stone-300 uppercase font-bold tracking-widest">Target Workload</h4>
                         <p className="text-sm text-white font-semibold mt-0.5">{block.taskTitle}</p>
                       </div>
 
-                      <div className="bg-black/40 p-2.5 rounded-xl border border-white/5">
-                        <span className="text-[9px] text-cyan-400 font-mono font-bold uppercase tracking-widest block mb-0.5">Focus Goal Topic</span>
-                        <p className="text-xs text-gray-300 leading-relaxed font-mono">{block.focusFocusTopic}</p>
+                      <div className="tile p-2.5 rounded-xl ">
+                        <span className="text-[10px] text-iris tabular-nums font-bold uppercase tracking-widest block mb-0.5">Focus Goal Topic</span>
+                        <p className="text-xs text-stone-300 leading-relaxed tabular-nums">{block.focusFocusTopic}</p>
                       </div>
                     </div>
                   ))}
                 </div>
               )}
-            </div>
+            </motion.div>
           )}
 
           {/* --- TAB CONTENT: GOOGLE CALENDAR SYNC & ACTIONS --- */}
           {activeTab === "calendar" && (
-            <div className="space-y-6" id="calendar-tab-content">
+            <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }} className="space-y-6" id="calendar-tab-content">
               {!googleUser ? (
-                <div className="text-center py-16 border border-white/5 bg-gray-950/30 rounded-2xl flex flex-col items-center justify-center space-y-4 max-w-xl mx-auto" id="calendar-connect-card">
-                  <div className="h-12 w-12 bg-cyan-500/10 border border-cyan-400/30 rounded-2xl flex items-center justify-center text-cyan-400">
+                <div className="text-center py-16 panel rounded-3xl flex flex-col items-center justify-center space-y-4 max-w-xl mx-auto" id="calendar-connect-card">
+                  <div className="h-12 w-12 bg-iris/10 border border-iris/30 rounded-2xl flex items-center justify-center text-iris">
                     <Calendar className="h-6 w-6 animate-pulse" />
                   </div>
                   <div>
                     <h3 className="text-sm font-bold text-white uppercase tracking-wider">Synchronize Google Calendar</h3>
-                    <p className="text-xs text-gray-400 mt-2 max-w-sm mx-auto leading-relaxed">
+                    <p className="text-xs text-stone-300 mt-2 max-w-sm mx-auto leading-relaxed">
                       Enable Deadline Zero to schedule focus time-blocks, export due dates, and monitor event conflicts in real-time with permission from your account.
                     </p>
                   </div>
                   
                   <button
                     onClick={handleGoogleLogin}
-                    className="flex items-center justify-center gap-3 bg-white hover:bg-gray-100 text-gray-900 font-bold px-5 py-2.5 rounded-xl transition-all shadow-md hover:shadow-cyan-500/10 cursor-pointer text-xs uppercase tracking-wider"
+                    className="flex items-center justify-center gap-3 bg-white hover:bg-stone-100 text-stone-900 font-bold px-5 py-2.5 rounded-xl transition-all shadow-md hover:shadow-iris/30 cursor-pointer text-xs uppercase tracking-wider"
                     id="btn-google-connect"
                   >
                     <svg version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" className="h-4 w-4 shrink-0">
@@ -1501,19 +1477,19 @@ export default function Home() {
               ) : (
                 <div className="space-y-6" id="calendar-active-content">
                   {/* Auth details row */}
-                  <div className="bg-gray-950/30 border border-white/5 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="panel rounded-3xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div className="flex items-center space-x-3">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       {googleUser.photoURL ? (
                         <img src={googleUser.photoURL} alt={googleUser.displayName || "User"} className="h-10 w-10 rounded-full border border-white/10 shrink-0" referrerPolicy="no-referrer" />
                       ) : (
-                        <div className="h-10 w-10 rounded-full bg-cyan-600/10 border border-cyan-400/20 flex items-center justify-center text-cyan-400 font-bold shrink-0">
+                        <div className="h-10 w-10 rounded-full bg-iris/10 border border-iris/20 flex items-center justify-center text-iris font-bold shrink-0">
                           {googleUser.displayName ? googleUser.displayName[0] : "U"}
                         </div>
                       )}
                       <div>
                         <h4 className="text-xs font-bold text-white">{googleUser.displayName || "Connected User"}</h4>
-                        <p className="text-[10px] text-gray-500 font-mono mt-0.5">{googleUser.email}</p>
+                        <p className="text-[10px] text-stone-400 tabular-nums mt-0.5">{googleUser.email}</p>
                       </div>
                     </div>
 
@@ -1521,7 +1497,7 @@ export default function Home() {
                       <button
                         onClick={() => loadCalendarEvents(googleToken!)}
                         disabled={isSyncingCalendar}
-                        className="p-2 bg-white/5 hover:bg-white/10 border border-white/5 rounded-xl text-gray-400 hover:text-white cursor-pointer"
+                        className="p-2 bg-white/5 hover:bg-white/10 border border-white/5 rounded-xl text-stone-300 hover:text-white cursor-pointer"
                         title="Sync Calendar Events"
                       >
                         <RefreshCcw className={`h-4 w-4 ${isSyncingCalendar ? "animate-spin" : ""}`} />
@@ -1542,11 +1518,11 @@ export default function Home() {
                     <div className="bg-red-950/20 border border-red-500/20 rounded-2xl p-4 space-y-2" id="calendar-conflicts-alert">
                       <div className="flex items-center space-x-2 text-red-400">
                         <AlertTriangle className="h-4 w-4" />
-                        <span className="text-xs font-bold uppercase tracking-wider font-mono">PROACTIVE CONFLICT DETECTIONS</span>
+                        <span className="text-xs font-bold uppercase tracking-wider tabular-nums">PROACTIVE CONFLICT DETECTIONS</span>
                       </div>
                       <div className="space-y-1.5">
                         {getSchedulingConflicts.map((conf, index) => (
-                          <p key={index} className="text-[11px] text-gray-300 font-mono">
+                          <p key={index} className="text-[11px] text-stone-300 tabular-nums">
                             ⚠️ Overlap on Focus Block: <strong>&quot;{conf.blockTitle}&quot;</strong> (Block #{conf.blockIndex}) conflicts with real Google Calendar event <strong>&quot;{conf.eventTitle}&quot;</strong> ({conf.time}).
                           </p>
                         ))}
@@ -1558,12 +1534,12 @@ export default function Home() {
                     {/* Left: Upcoming Events */}
                     <div className="lg:col-span-6 space-y-4">
                       <div className="flex items-center justify-between border-b border-white/5 pb-2">
-                        <span className="text-xs font-bold uppercase tracking-widest text-gray-400 font-mono">Google Calendar Events</span>
-                        <span className="text-[10px] font-mono text-cyan-400 bg-cyan-500/5 px-2 py-0.5 rounded">NEXT 10 EVENTS</span>
+                        <span className="text-xs font-bold uppercase tracking-widest text-stone-300 tabular-nums">Google Calendar Events</span>
+                        <span className="text-[10px] tabular-nums text-iris bg-iris/5 px-2 py-0.5 rounded">NEXT 10 EVENTS</span>
                       </div>
 
                       {calendarEvents.length === 0 ? (
-                        <div className="text-center py-10 border border-dashed border-white/5 rounded-2xl bg-black/10 text-xs text-gray-500">
+                        <div className="text-center py-10 border border-dashed border-white/5 rounded-2xl bg-black/10 text-xs text-stone-400">
                           No upcoming events found on your primary calendar.
                         </div>
                       ) : (
@@ -1574,17 +1550,17 @@ export default function Home() {
                               ? "All Day Event"
                               : `${new Date(event.start.dateTime!).toLocaleDateString([], { month: "short", day: "numeric" })} • ${new Date(event.start.dateTime!).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
                             return (
-                              <div key={event.id} className="bg-gray-950/40 border border-white/5 p-3 rounded-xl flex items-center justify-between hover:border-white/10 transition-all">
+                              <div key={event.id} className="tile p-3 rounded-2xl flex items-center justify-between hover:border-white/10 transition-all">
                                 <div>
                                   <h5 className="text-xs font-bold text-white truncate max-w-[220px]">{event.summary}</h5>
-                                  <span className="text-[10px] text-gray-500 font-mono mt-0.5 block">{eventTime}</span>
+                                  <span className="text-[10px] text-stone-400 tabular-nums mt-0.5 block">{eventTime}</span>
                                 </div>
                                 {event.htmlLink && (
                                   <a
                                     href={event.htmlLink}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="text-[10px] text-cyan-400 hover:text-cyan-300 font-mono flex items-center gap-1 cursor-pointer shrink-0"
+                                    className="text-[10px] text-iris hover:text-ice tabular-nums flex items-center gap-1 cursor-pointer shrink-0"
                                   >
                                     View ↗
                                   </a>
@@ -1599,29 +1575,29 @@ export default function Home() {
                     {/* Right: Export Panel */}
                     <div className="lg:col-span-6 space-y-4">
                       <div className="flex items-center justify-between border-b border-white/5 pb-2">
-                        <span className="text-xs font-bold uppercase tracking-widest text-gray-400 font-mono">Schedule & Export Actions</span>
-                        <span className="text-[10px] text-amber-400 font-mono uppercase">MUTATE PERMISSION</span>
+                        <span className="text-xs font-bold uppercase tracking-widest text-stone-300 tabular-nums">Schedule & Export Actions</span>
+                        <span className="text-[10px] text-amber-400 tabular-nums uppercase">MUTATE PERMISSION</span>
                       </div>
 
                       <div className="space-y-4">
                         {/* Task due dates export */}
-                        <div className="bg-gray-950/20 border border-white/5 rounded-2xl p-4.5 space-y-3">
+                        <div className="panel rounded-3xl p-4.5 space-y-3">
                           <h4 className="text-xs font-bold text-white uppercase tracking-wider">Export Backlog Deadlines</h4>
-                          <p className="text-[11px] text-gray-400 leading-relaxed">Add individual task deadline markers directly to Google Calendar.</p>
+                          <p className="text-[11px] text-stone-300 leading-relaxed">Add individual task deadline markers directly to Google Calendar.</p>
                           
                           {tasks.filter(t => !t.completed).length === 0 ? (
-                            <p className="text-[11px] text-gray-500 italic">No active backlog tasks to export.</p>
+                            <p className="text-[11px] text-stone-400 italic">No active backlog tasks to export.</p>
                           ) : (
                             <div className="space-y-2 max-h-[160px] overflow-y-auto pr-1">
                               {tasks.filter(t => !t.completed).slice(0, 3).map(task => (
-                                <div key={task.id} className="bg-black/40 border border-white/5 p-2.5 rounded-xl flex items-center justify-between text-xs">
+                                <div key={task.id} className="tile p-2.5 rounded-xl flex items-center justify-between text-xs">
                                   <div className="min-w-0 pr-2">
                                     <p className="font-semibold text-white truncate">{task.title}</p>
-                                    <span className="text-[10px] text-gray-500 font-mono mt-0.5 block">Due: {task.dueDate}</span>
+                                    <span className="text-[10px] text-stone-400 tabular-nums mt-0.5 block">Due: {task.dueDate}</span>
                                   </div>
                                   <button
                                     onClick={() => handleExportTaskToCalendar(task)}
-                                    className="px-2 py-1 bg-cyan-600 hover:bg-cyan-500 text-black text-[10px] font-bold uppercase rounded-lg transition-all shrink-0 cursor-pointer"
+                                    className="px-2 py-1 btn-pearl text-[10px] font-bold uppercase rounded-lg transition-all shrink-0 cursor-pointer"
                                   >
                                     Export
                                   </button>
@@ -1632,25 +1608,25 @@ export default function Home() {
                         </div>
 
                         {/* Work block focus schedule export */}
-                        <div className="bg-gray-950/20 border border-white/5 rounded-2xl p-4.5 space-y-3">
+                        <div className="panel rounded-3xl p-4.5 space-y-3">
                           <h4 className="text-xs font-bold text-white uppercase tracking-wider">Export Scheduled Focus Blocks</h4>
-                          <p className="text-[11px] text-gray-400 leading-relaxed">Lock in focus time-slots on your calendar matching suggested work hours.</p>
+                          <p className="text-[11px] text-stone-300 leading-relaxed">Lock in focus time-slots on your calendar matching suggested work hours.</p>
 
                           {workBlocks.length === 0 ? (
-                            <div className="text-[11px] text-gray-500">
+                            <div className="text-[11px] text-stone-400">
                               No focus blocks generated yet. Use the <strong>Work Blocks</strong> tab to calculate a focus schedule.
                             </div>
                           ) : (
                             <div className="space-y-2 max-h-[160px] overflow-y-auto pr-1">
                               {workBlocks.slice(0, 3).map((block, idx) => (
-                                <div key={idx} className="bg-black/40 border border-white/5 p-2.5 rounded-xl flex items-center justify-between text-xs">
+                                <div key={idx} className="tile p-2.5 rounded-xl flex items-center justify-between text-xs">
                                   <div className="min-w-0 pr-2">
                                     <p className="font-semibold text-white truncate">{block.taskTitle}</p>
-                                    <span className="text-[10px] text-indigo-400 font-mono mt-0.5 block">{block.date} | {block.startTime}</span>
+                                    <span className="text-[10px] text-iris tabular-nums mt-0.5 block">{block.date} | {block.startTime}</span>
                                   </div>
                                   <button
                                     onClick={() => handleExportBlockToCalendar(block)}
-                                    className="px-2 py-1 bg-indigo-600 hover:bg-indigo-500 text-white text-[10px] font-bold uppercase rounded-lg transition-all shrink-0 cursor-pointer"
+                                    className="px-2 py-1 btn-pearl text-[10px] font-bold uppercase rounded-lg transition-all shrink-0 cursor-pointer"
                                   >
                                     Schedule
                                   </button>
@@ -1664,41 +1640,41 @@ export default function Home() {
                   </div>
                 </div>
               )}
-            </div>
+            </motion.div>
           )}
 
           {/* --- TAB CONTENT: HABITS & ROUTINES --- */}
           {activeTab === "habits" && (
-            <div className="space-y-4" id="habits-tab-content">
+            <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }} className="space-y-4" id="habits-tab-content">
               {showAddHabitForm && (
-                <form onSubmit={handleAddHabit} className="bg-gray-950 border border-white/10 rounded-2xl p-4 space-y-3" id="add-habit-form">
+                <form onSubmit={handleAddHabit} className="glass rounded-3xl p-4 space-y-3" id="add-habit-form">
                   <div className="flex items-center justify-between border-b border-white/5 pb-2">
-                    <span className="text-xs font-bold uppercase tracking-wider text-cyan-400">Add Daily Routine Habit</span>
-                    <button type="button" onClick={() => setShowAddHabitForm(false)} className="text-gray-400 hover:text-white">
+                    <span className="text-xs font-bold uppercase tracking-wider text-iris">Add Daily Routine Habit</span>
+                    <button type="button" onClick={() => setShowAddHabitForm(false)} className="text-stone-300 hover:text-white">
                       <X className="h-4 w-4" />
                     </button>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="space-y-1">
-                      <label className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Habit Description</label>
+                      <label className="text-[10px] font-bold text-stone-300 uppercase tracking-wider">Habit Description</label>
                       <input 
                         type="text" 
                         required
                         value={habitTitle}
                         onChange={(e) => setHabitTitle(e.target.value)}
                         placeholder="e.g. 60m deep focus"
-                        className="w-full bg-[#030712] border border-white/10 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none"
+                        className="w-full glass-input rounded-xl px-2.5 py-1.5 text-xs"
                         id="input-habit-title"
                       />
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Interval</label>
+                      <label className="text-[10px] font-bold text-stone-300 uppercase tracking-wider">Interval</label>
                       <select
                         value={habitFreq}
                         onChange={(e) => setHabitFreq(e.target.value as any)}
-                        className="w-full bg-[#030712] border border-white/10 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none"
+                        className="w-full glass-input rounded-xl px-2.5 py-1.5 text-xs"
                         id="select-habit-freq"
                       >
                         <option value="daily">Daily Habit Routine</option>
@@ -1708,7 +1684,7 @@ export default function Home() {
                   </div>
 
                   <div className="flex justify-end pt-1">
-                    <button type="submit" className="px-3.5 py-1.5 bg-cyan-600 hover:bg-cyan-500 text-black text-xs font-bold uppercase rounded-lg cursor-pointer">
+                    <button type="submit" className="px-3.5 py-1.5 btn-pearl text-xs font-bold uppercase rounded-lg cursor-pointer">
                       Save Routine
                     </button>
                   </div>
@@ -1716,16 +1692,16 @@ export default function Home() {
               )}
 
               {habits.length === 0 ? (
-                <p className="text-xs text-gray-400 text-center py-6">No routine habits tracked yet.</p>
+                <p className="text-xs text-stone-300 text-center py-6">No routine habits tracked yet.</p>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3" id="habits-grid">
                   {habits.map(habit => (
-                    <div key={habit.id} className="bg-gray-950/40 border border-white/5 rounded-2xl p-4 flex items-center justify-between" id={`habit-card-${habit.id}`}>
+                    <div key={habit.id} className="panel rounded-3xl p-4 flex items-center justify-between" id={`habit-card-${habit.id}`}>
                       <div className="flex items-center space-x-3">
                         <button
                           type="button"
                           onClick={() => toggleHabitToday(habit.id)}
-                          className="text-gray-400 hover:text-amber-400 transition-all cursor-pointer"
+                          className="text-stone-300 hover:text-amber-400 transition-all cursor-pointer"
                         >
                           {habit.completedToday ? (
                             <CheckCircle2 className="h-5 w-5 text-amber-400" />
@@ -1734,17 +1710,17 @@ export default function Home() {
                           )}
                         </button>
                         <div>
-                          <p className={`text-xs font-bold ${habit.completedToday ? "line-through text-gray-500" : "text-white"}`}>{habit.title}</p>
-                          <span className="text-[9px] text-gray-500 uppercase tracking-widest font-mono block mt-0.5">{habit.frequency}</span>
+                          <p className={`text-xs font-bold ${habit.completedToday ? "line-through text-stone-400" : "text-white"}`}>{habit.title}</p>
+                          <span className="text-[10px] text-stone-400 uppercase tracking-widest tabular-nums block mt-0.5">{habit.frequency}</span>
                         </div>
                       </div>
 
                       <div className="flex items-center space-x-3 shrink-0">
-                        <div className="flex items-center gap-1 text-amber-400 font-mono text-xs bg-amber-500/5 px-2 py-1 rounded border border-amber-500/10">
+                        <div className="flex items-center gap-1 text-amber-400 tabular-nums text-xs bg-amber-500/5 px-2 py-1 rounded border border-amber-500/10">
                           <Flame className="h-3.5 w-3.5" />
                           <span>{habit.streak} streak</span>
                         </div>
-                        <button onClick={() => deleteHabit(habit.id)} className="text-gray-500 hover:text-red-400 cursor-pointer">
+                        <button onClick={() => deleteHabit(habit.id)} className="text-stone-400 hover:text-red-400 cursor-pointer">
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
                       </div>
@@ -1752,62 +1728,62 @@ export default function Home() {
                   ))}
                 </div>
               )}
-            </div>
+            </motion.div>
           )}
 
           {/* --- TAB CONTENT: ACTIVE GOALS MILESTONES --- */}
           {activeTab === "goals" && (
-            <div className="space-y-4" id="goals-tab-content">
+            <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }} className="space-y-4" id="goals-tab-content">
               {showAddGoalForm && (
-                <form onSubmit={handleAddGoal} className="bg-gray-950 border border-white/10 rounded-2xl p-4 space-y-3" id="add-goal-form">
+                <form onSubmit={handleAddGoal} className="glass rounded-3xl p-4 space-y-3" id="add-goal-form">
                   <div className="flex items-center justify-between border-b border-white/5 pb-2">
-                    <span className="text-xs font-bold uppercase tracking-wider text-cyan-400">Add Active Goal Milestone</span>
-                    <button type="button" onClick={() => setShowAddGoalForm(false)} className="text-gray-400 hover:text-white">
+                    <span className="text-xs font-bold uppercase tracking-wider text-iris">Add Active Goal Milestone</span>
+                    <button type="button" onClick={() => setShowAddGoalForm(false)} className="text-stone-300 hover:text-white">
                       <X className="h-4 w-4" />
                     </button>
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                     <div className="space-y-1">
-                      <label className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Milestone Objective</label>
+                      <label className="text-[10px] font-bold text-stone-300 uppercase tracking-wider">Milestone Objective</label>
                       <input 
                         type="text" 
                         required
                         value={goalTitle}
                         onChange={(e) => setGoalTitle(e.target.value)}
                         placeholder="e.g. Public Beta Release"
-                        className="w-full bg-[#030712] border border-white/10 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none"
+                        className="w-full glass-input rounded-xl px-2.5 py-1.5 text-xs"
                         id="input-goal-title"
                       />
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Target Date</label>
+                      <label className="text-[10px] font-bold text-stone-300 uppercase tracking-wider">Target Date</label>
                       <input 
                         type="date" 
                         value={goalDate}
                         onChange={(e) => setGoalDate(e.target.value)}
-                        className="w-full bg-[#030712] border border-white/10 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none"
+                        className="w-full glass-input rounded-xl px-2.5 py-1.5 text-xs"
                         id="input-goal-date"
                       />
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Initial Progress (%)</label>
+                      <label className="text-[10px] font-bold text-stone-300 uppercase tracking-wider">Initial Progress (%)</label>
                       <input 
                         type="number" 
                         min="0" 
                         max="100"
                         value={goalProgress}
                         onChange={(e) => setGoalProgress(Number(e.target.value))}
-                        className="w-full bg-[#030712] border border-white/10 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none"
+                        className="w-full glass-input rounded-xl px-2.5 py-1.5 text-xs"
                         id="input-goal-progress"
                       />
                     </div>
                   </div>
 
                   <div className="flex justify-end pt-1">
-                    <button type="submit" className="px-3.5 py-1.5 bg-cyan-600 hover:bg-cyan-500 text-black text-xs font-bold uppercase rounded-lg cursor-pointer">
+                    <button type="submit" className="px-3.5 py-1.5 btn-pearl text-xs font-bold uppercase rounded-lg cursor-pointer">
                       Save Goal
                     </button>
                   </div>
@@ -1815,33 +1791,33 @@ export default function Home() {
               )}
 
               {goals.length === 0 ? (
-                <p className="text-xs text-gray-400 text-center py-6">No active goals tracked yet.</p>
+                <p className="text-xs text-stone-300 text-center py-6">No active goals tracked yet.</p>
               ) : (
                 <div className="space-y-3" id="goals-list">
                   {goals.map(goal => (
-                    <div key={goal.id} className="bg-gray-950/40 border border-white/5 rounded-2xl p-4.5 space-y-3" id={`goal-card-${goal.id}`}>
+                    <div key={goal.id} className="panel rounded-3xl p-4.5 space-y-3" id={`goal-card-${goal.id}`}>
                       <div className="flex items-center justify-between">
                         <div>
                           <p className="text-xs font-bold text-white uppercase tracking-wider">{goal.title}</p>
-                          <span className="text-[9px] text-gray-500 font-mono uppercase block mt-0.5">Target Horizon Date: {goal.targetDate}</span>
+                          <span className="text-[10px] text-stone-400 tabular-nums uppercase block mt-0.5">Target Horizon Date: {goal.targetDate}</span>
                         </div>
                         <div className="flex items-center space-x-3 shrink-0">
                           <div className="flex items-center space-x-1">
                             <button 
                               onClick={() => updateGoalProgress(goal.id, goal.progress - 5)} 
-                              className="px-2 py-0.5 bg-white/5 hover:bg-white/10 text-gray-300 text-[10px] rounded border border-white/5 cursor-pointer"
+                              className="px-2 py-0.5 bg-white/5 hover:bg-white/10 text-stone-300 text-[10px] rounded border border-white/5 cursor-pointer"
                             >
                               -5%
                             </button>
-                            <span className="text-xs font-bold font-mono text-cyan-400 px-1 bg-cyan-500/5 rounded">{goal.progress}%</span>
+                            <span className="text-xs font-bold tabular-nums text-iris px-1 bg-iris/5 rounded">{goal.progress}%</span>
                             <button 
                               onClick={() => updateGoalProgress(goal.id, goal.progress + 5)} 
-                              className="px-2 py-0.5 bg-white/5 hover:bg-white/10 text-gray-300 text-[10px] rounded border border-white/5 cursor-pointer"
+                              className="px-2 py-0.5 bg-white/5 hover:bg-white/10 text-stone-300 text-[10px] rounded border border-white/5 cursor-pointer"
                             >
                               +5%
                             </button>
                           </div>
-                          <button onClick={() => deleteGoal(goal.id)} className="text-gray-500 hover:text-red-400 cursor-pointer">
+                          <button onClick={() => deleteGoal(goal.id)} className="text-stone-400 hover:text-red-400 cursor-pointer">
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
                         </div>
@@ -1850,7 +1826,7 @@ export default function Home() {
                       {/* Goal bar layout */}
                       <div className="w-full bg-white/5 rounded-full h-1.5 overflow-hidden">
                         <div 
-                          className="bg-indigo-500 h-full transition-all duration-300" 
+                          className="bg-iris h-full transition-all duration-300" 
                           style={{ width: `${goal.progress}%` }}
                         />
                       </div>
@@ -1858,25 +1834,26 @@ export default function Home() {
                   ))}
                 </div>
               )}
-            </div>
+            </motion.div>
           )}
 
         </main>
 
         {/* --- RIGHT COL: CHAT AND GUIDES (4 columns) --- */}
-        <aside className="lg:col-span-4 flex flex-col space-y-6" id="right-side-column">
+        <aside className="lg:col-span-4 min-w-0 flex flex-col space-y-6" id="right-side-column">
           
           {/* --- CHAT COMPANION BOX --- */}
-          <section className="bg-gray-950/50 border border-white/5 rounded-2xl flex flex-col h-[500px]" id="chat-section">
-            <div className="border-b border-white/5 p-4 flex items-center justify-between bg-black/20 rounded-t-2xl">
+          <Reveal delay={0.1}>
+          <section className="glass rounded-3xl flex flex-col h-[500px]" id="chat-section">
+            <div className="border-b border-white/10 p-4 flex items-center justify-between">
               <div className="flex items-center space-x-2">
-                <Brain className="h-5 w-5 text-cyan-400" />
+                <Brain className="h-5 w-5 text-iris" />
                 <div>
-                  <h4 className="text-xs font-bold text-gray-200 uppercase tracking-wider">AI Zero Assistant</h4>
-                  <span className="text-[9px] text-gray-500 uppercase tracking-widest font-mono">Live Procrastination Intercepter</span>
+                  <h4 className="text-xs font-bold text-stone-200 uppercase tracking-wider">AI Zero Assistant</h4>
+                  <span className="text-[10px] text-stone-400 uppercase tracking-widest tabular-nums">Live Procrastination Intercepter</span>
                 </div>
               </div>
-              <span className="h-2 w-2 rounded-full bg-cyan-400 animate-pulse" title="Engine Connected" />
+              <span className="h-2 w-2 rounded-full bg-iris animate-pulse" title="Engine Connected" />
             </div>
 
             {/* Chat message feed */}
@@ -1888,12 +1865,12 @@ export default function Home() {
                     msg.sender === "user" ? "ml-auto items-end" : "mr-auto items-start"
                   }`}
                 >
-                  <span className="text-[8px] text-gray-500 uppercase tracking-wider mb-1 font-mono">{msg.timestamp}</span>
+                  <span className="text-[10px] text-stone-400 uppercase tracking-wider mb-1 tabular-nums">{msg.timestamp}</span>
                   <div 
                     className={`p-3 rounded-2xl text-xs leading-relaxed ${
                       msg.sender === "user" 
-                        ? "bg-cyan-600 text-black font-semibold rounded-tr-none" 
-                        : "bg-white/5 text-gray-200 rounded-tl-none border border-white/5"
+                        ? "btn-pearl font-medium rounded-tr-md" 
+                        : "tile text-stone-100 rounded-tl-md"
                     }`}
                   >
                     <p className="whitespace-pre-line">{msg.text}</p>
@@ -1901,27 +1878,27 @@ export default function Home() {
                 </div>
               ))}
               {isLoading && (
-                <div className="flex items-center space-x-2 text-xs text-cyan-400 font-mono bg-cyan-500/5 border border-cyan-500/10 px-3 py-1.5 rounded-lg w-max animate-pulse">
+                <div className="flex items-center space-x-2 text-xs text-iris tabular-nums bg-iris/5 border border-iris/10 px-3 py-1.5 rounded-lg w-max animate-pulse">
                   <span>Assistant is thinking...</span>
                 </div>
               )}
             </div>
 
             {/* Chat prompt input */}
-            <form onSubmit={handleSendChatMessage} className="p-3 border-t border-white/5 bg-black/20 rounded-b-2xl" id="chat-form">
+            <form onSubmit={handleSendChatMessage} className="p-3 border-t border-white/10" id="chat-form">
               <div className="flex space-x-2">
                 <input 
                   type="text" 
                   value={currentMessage}
                   onChange={(e) => setCurrentMessage(e.target.value)}
                   placeholder="I am procrastinating on pitch slides..."
-                  className="flex-1 bg-[#030712] border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500/50"
+                  className="flex-1 glass-input rounded-xl px-3 py-2 text-xs text-white"
                   id="chat-input-text"
                 />
                 <button 
                   type="submit" 
                   disabled={isLoading || !currentMessage.trim()}
-                  className="p-2 bg-cyan-600 hover:bg-cyan-500 disabled:opacity-50 text-black rounded-xl cursor-pointer"
+                  className="p-2 btn-pearl disabled:opacity-50 rounded-xl cursor-pointer"
                   id="chat-submit-btn"
                 >
                   <ChevronRight className="h-4 w-4 font-bold" />
@@ -1930,13 +1907,16 @@ export default function Home() {
             </form>
           </section>
 
+          </Reveal>
+
           {/* --- ACCESSIBILITY GUIDELINES CARD --- */}
-          <section className="bg-gray-950/20 border border-white/5 rounded-2xl p-4.5 space-y-3" id="guidelines-section">
-            <h4 className="text-xs font-bold text-gray-400 uppercase tracking-widest flex items-center gap-1.5 font-mono">
-              <BookOpen className="h-4 w-4 text-cyan-400" />
+          <Reveal delay={0.18}>
+          <section className="panel rounded-3xl p-5 space-y-3" id="guidelines-section">
+            <h4 className="text-xs font-bold text-stone-300 uppercase tracking-widest flex items-center gap-1.5 tabular-nums">
+              <BookOpen className="h-4 w-4 text-iris" />
               PRIORITIZATION FRAMEWORK
             </h4>
-            <ul className="space-y-2.5 text-[11px] text-gray-400 leading-relaxed font-mono">
+            <ul className="space-y-2.5 text-[11px] text-stone-300 leading-relaxed tabular-nums">
               <li className="flex items-start gap-1.5">
                 <span className="text-red-400 font-extrabold shrink-0">[CRITICAL]</span>
                 <span>Deadline &lt; 24h. Overwhelming impact if delayed. Immediate actions needed.</span>
@@ -1946,26 +1926,28 @@ export default function Home() {
                 <span>Deadline &lt; 3 days. Focus calendar blocks in this window.</span>
               </li>
               <li className="flex items-start gap-1.5">
-                <span className="text-gray-300 font-extrabold shrink-0">[MEDIUM]</span>
+                <span className="text-stone-300 font-extrabold shrink-0">[MEDIUM]</span>
                 <span>Deadline &lt; 7 days. Break into modular daily segments.</span>
               </li>
               <li className="flex items-start gap-1.5">
-                <span className="text-gray-500 font-extrabold shrink-0">[LOW]</span>
+                <span className="text-stone-400 font-extrabold shrink-0">[LOW]</span>
                 <span>Leeway &gt; 7 days or flexible optional backlogs.</span>
               </li>
             </ul>
           </section>
+          </Reveal>
 
         </aside>
 
       </div>
 
       {/* --- FOOTER --- */}
-      <footer className="border-t border-white/5 mt-auto py-6 text-center bg-black/40" id="dashboard-footer">
-        <p className="max-w-2xl mx-auto px-4 leading-relaxed font-mono text-[10px] text-gray-500 uppercase tracking-widest">
+      <footer className="border-t border-white/10 mt-auto py-8 text-center" id="dashboard-footer">
+        <p className="max-w-2xl mx-auto px-4 leading-relaxed tabular-nums text-[10px] text-stone-400 uppercase tracking-widest">
           Deadline Zero is your failure prevention companion. Formulate workload tasks with estimated efforts, trigger diagnostics, and satisfy commitments.
         </p>
       </footer>
     </div>
+    </MotionConfig>
   );
 }
